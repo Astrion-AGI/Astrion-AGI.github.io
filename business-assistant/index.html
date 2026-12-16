@@ -89,6 +89,8 @@ async function activateAccount(){
   else{const name=$("workspaceName").value.trim();if(name.length<2)throw new Error("Enter a workspace name with at least 2 characters.");activeTenantId=await backendClient.createTenant(name,lang);}
   backendMode=true;
   $("add").disabled=false;$("save").disabled=false;
+  const aiReady=await backendClient.health().then(value=>Boolean(value.ai_configured)).catch(()=>false);
+  $("draft").disabled=!aiReady;
   await loadBackendEnquiries();
   $("backendStatus").textContent=aiReady?"Signed in. Workspace connected. Secure AI drafting is configured.":"Signed in. Workspace connected. AI drafting is awaiting server-side configuration.";
   $("accountSignIn").hidden=true;$("accountSignUp").hidden=true;$("accountSignOut").hidden=false;
