@@ -122,6 +122,16 @@ export function createAuthClient({ supabaseUrl, anonKey, fetchImpl = fetch }) {
         authenticated: true,
       });
     },
+    async health() {
+      return request("/functions/v1/api/health");
+    },
+    async generateDraft(enquiryId) {
+      if (!session?.access_token) throw new Error("Sign in first.");
+      const result = await request("/functions/v1/api/drafts", {
+        method: "POST", authenticated: true, body: { enquiry_id: enquiryId },
+      });
+      return result;
+    },
     async listEnquiries(tenantId) {
       if (!session?.access_token) throw new Error("Sign in first.");
       const query = new URLSearchParams({ tenant_id: tenantId });
