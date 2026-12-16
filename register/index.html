@@ -38,7 +38,6 @@ main{width:min(100%,480px)}header{display:flex;justify-content:space-between;ali
 </section>
 <div class="footer">ASTRION • Private development test • English / Français</div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js" integrity="" crossorigin="anonymous"></script>
 <script>
 (() => {
  const SUPABASE_URL="https://jrkcehrkgqxueveklpsw.supabase.co";
@@ -47,8 +46,20 @@ main{width:min(100%,480px)}header{display:flex;justify-content:space-between;ali
  const status=document.getElementById("status"),signup=document.getElementById("signup"),signin=document.getElementById("signin"),createWorkspace=document.getElementById("createWorkspace"),signout=document.getElementById("signout");
  let language="en",session=null;
  const setStatus=(message)=>{status.textContent=message;};
- const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
- if(!client){setStatus("Registration service failed to load. Please refresh and try again.");signup.disabled=true;signin.disabled=true;return;}
+
+ let localSession=null;
+ async function authRequest(path,{body,token}={}){
+   const response=await fetch(SUPABASE_URL+path,{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+   const payload=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(payload.msg||payload.message||payload.error_description||payload.error||"Authentication request failed ("+response.status+").");
+   return payload;
+ }
+ const client={auth:{
+   async signUp({email,password,options}){const redirect=encodeURIComponent(options?.emailRedirectTo||REDIRECT_URL);const data=await authRequest("/auth/v1/signup?redirect_to="+redirect,{body:{email,password,data:options?.data||{}}});localSession=data.session||null;return {data,error:null};},
+   async signInWithPassword({email,password}){const data=await authRequest("/auth/v1/token?grant_type=password",{body:{email,password}});localSession=data;return {data:{session:data.session||data},error:null};},
+   async signOut(){try{if(localSession?.access_token)await authRequest("/auth/v1/logout?scope=local",{token:localSession.access_token});}finally{localSession=null;}return {error:null};}
+ }};
+
  const values=()=>({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value,workspace:document.getElementById("workspace").value.trim()});
  function setBusy(value){signup.disabled=value;signin.disabled=value;createWorkspace.disabled=value;}
  function showSession(value){session=value;createWorkspace.hidden=!value;signout.hidden=!value;}
