@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="ASTRION Business Assistant development registration">
+<meta name="robots" content="noindex,nofollow">
+<title>ASTRION — Development account</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101e30;--line:#29425c;--text:#eef5ff;--muted:#a7bad0;--cyan:#62d9ed;--mint:#7be0c3;--warn:#f6d58b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% 0%,#173d58 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 system-ui,Arial,sans-serif;display:grid;place-items:center;padding:20px}
+main{width:min(100%,480px)}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.brand{font-size:23px;font-weight:850;letter-spacing:4px}.brand span{color:var(--cyan)}button,input{font:inherit}.lang,.btn{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);color:var(--text)}.card{background:linear-gradient(145deg,#12243a,#0d1a2b);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 18px 55px #0005}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;font-weight:700}h1{font-size:26px;line-height:1.2;margin:8px 0}.muted,.small{color:var(--muted)}.small{font-size:12px}.warning{margin:18px 0;padding:12px;border:1px solid #6e5a30;border-radius:10px;background:#302817;color:var(--warn);font-size:13px}.field{display:block;width:100%;margin:8px 0 14px;padding:12px;border-radius:9px;border:1px solid var(--line);background:#081525;color:var(--text)}label{font-size:13px;color:#d5e2f0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.btn{cursor:pointer}.primary{background:var(--cyan);border-color:var(--cyan);color:#06202b;font-weight:750}.btn:disabled{opacity:.55;cursor:wait}.status{min-height:44px;margin-top:14px;padding:10px;border-radius:9px;background:#0a192a;color:#d6e7f7;font-size:13px;white-space:pre-wrap}.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:16px}a{color:var(--cyan)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand">ASTRION<span>.</span></div><div class="eyebrow">BUSINESS ASSISTANT</div></div><button class="lang" id="language" type="button">FR</button></header>
+<section class="card">
+<div class="eyebrow" data-en="EARLY ACCESS / DEVELOPMENT" data-fr="ACCÈS ANTICIPÉ / DÉVELOPPEMENT">EARLY ACCESS / DEVELOPMENT</div>
+<h1 data-en="Create your test account" data-fr="Créer votre compte de test">Create your test account</h1>
+<p class="muted" data-en="Register to access the ASTRION Business Assistant prototype." data-fr="Inscrivez-vous pour accéder au prototype ASTRION Business Assistant.">Register to access the ASTRION Business Assistant prototype.</p>
+<div class="warning" data-en="Development environment only. Do not enter real customer information. This is not a commercial launch; no payments are taken. Your email and workspace name will be stored in our development authentication/database service." data-fr="Environnement de développement uniquement. N'entrez aucune information réelle sur vos clients. Ce n'est pas un lancement commercial ; aucun paiement n'est accepté. Votre e-mail et le nom de votre espace seront stockés dans notre service de développement.">Development environment only. Do not enter real customer information. This is not a commercial launch; no payments are taken. Your email and workspace name will be stored in our development authentication/database service.</div>
+<form id="accountForm">
+<label for="email" data-en="Email address" data-fr="Adresse e-mail">Email address</label>
+<input class="field" id="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+<label for="password" data-en="Password (at least 8 characters)" data-fr="Mot de passe (8 caractères minimum)">Password (at least 8 characters)</label>
+<input class="field" id="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72">
+<label for="workspace" data-en="Workspace name" data-fr="Nom de l’espace professionnel">Workspace name</label>
+<input class="field" id="workspace" type="text" autocomplete="organization" required minlength="2" maxlength="120" value="My business">
+<div class="actions">
+<button class="btn primary" id="signup" type="button" data-en="Create account" data-fr="Créer le compte">Create account</button>
+<button class="btn" id="signin" type="button" data-en="Sign in" data-fr="Se connecter">Sign in</button>
+</div>
+</form>
+<div id="status" class="status" role="status" aria-live="polite" data-en="Create an account, then confirm your email if requested. You can also sign in if you already registered." data-fr="Créez un compte, puis confirmez votre e-mail si demandé. Vous pouvez aussi vous connecter si vous êtes déjà inscrit.">Create an account, then confirm your email if requested. You can also sign in if you already registered.</div>
+<div class="actions"><button class="btn" id="createWorkspace" type="button" hidden data-en="Create workspace" data-fr="Créer l’espace">Create workspace</button><button class="btn" id="signout" type="button" hidden data-en="Sign out" data-fr="Se déconnecter">Sign out</button></div>
+<p class="small" data-en="After email confirmation, return to this page and sign in. Sessions are kept only in this browser tab and are cleared when you close or refresh it." data-fr="Après confirmation de l’e-mail, revenez sur cette page et connectez-vous. La session reste uniquement dans cet onglet et est effacée si vous le fermez ou actualisez la page.">After email confirmation, return to this page and sign in. Sessions are kept only in this browser tab and are cleared when you close or refresh it.</p>
+</section>
+<div class="footer">ASTRION • Private development test • English / Français</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js" integrity="" crossorigin="anonymous"></script>
+<script>
+(() => {
+ const SUPABASE_URL="https://jrkcehrkgqxueveklpsw.supabase.co";
+ const SUPABASE_KEY="sb_publishable_LOymjfkRgCRROIMi9veoSg_ithmi3Vw";
+ const REDIRECT_URL="https://astrion-agi.github.io/register/";
+ const status=document.getElementById("status"),signup=document.getElementById("signup"),signin=document.getElementById("signin"),createWorkspace=document.getElementById("createWorkspace"),signout=document.getElementById("signout");
+ let language="en",session=null;
+ const setStatus=(message)=>{status.textContent=message;};
+ const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ if(!client){setStatus("Registration service failed to load. Please refresh and try again.");signup.disabled=true;signin.disabled=true;return;}
+ const values=()=>({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value,workspace:document.getElementById("workspace").value.trim()});
+ function setBusy(value){signup.disabled=value;signin.disabled=value;createWorkspace.disabled=value;}
+ function showSession(value){session=value;createWorkspace.hidden=!value;signout.hidden=!value;}
+ async function createTenant(){
+   if(!session?.access_token){setStatus("Please sign in first.");return;}
+   setBusy(true);
+   try{
+     const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/create_tenant",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({tenant_name:values().workspace,tenant_language:language})});
+     const data=await r.json().catch(()=>null);
+     if(!r.ok)throw new Error(data?.message||data?.details||"Workspace creation failed ("+r.status+").");
+     setStatus(language==="fr"?"Compte connecté et espace professionnel créé. Vous pouvez maintenant ouvrir le prototype.":"Account connected and workspace created. You can now open the prototype.");
+     createWorkspace.hidden=true;
+   }catch(e){setStatus(e.message);}finally{setBusy(false);}
+ }
+ signup.addEventListener("click",async()=>{
+   const v=values();if(!v.email||v.password.length<8||v.workspace.length<2){setStatus("Please enter a valid email, a password of at least 8 characters and a workspace name.");return;}
+   setBusy(true);
+   try{
+     const {data,error}=await client.auth.signUp({email:v.email,password:v.password,options:{emailRedirectTo:REDIRECT_URL,data:{preferred_language:language}}});
+     if(error)throw error;
+     if(data.session){showSession(data.session);setStatus("Account created. Create your workspace below.");createWorkspace.hidden=false;}
+     else setStatus("Registration submitted. Check your inbox (and spam folder) for the confirmation email. After confirming, return here and sign in.");
+   }catch(e){setStatus(e.message||"Registration failed.");}finally{setBusy(false);}
+ });
+ signin.addEventListener("click",async()=>{
+   const v=values();if(!v.email||!v.password){setStatus("Enter your email and password.");return;}
+   setBusy(true);
+   try{const {data,error}=await client.auth.signInWithPassword({email:v.email,password:v.password});if(error)throw error;showSession(data.session);setStatus("Signed in. Create your workspace if you have not already done so.");createWorkspace.hidden=false;}
+   catch(e){setStatus(e.message||"Sign-in failed.");}finally{setBusy(false);}
+ });
+ createWorkspace.addEventListener("click",createTenant);
+ signout.addEventListener("click",async()=>{try{await client.auth.signOut({scope:"local"});}finally{showSession(null);setStatus("Signed out.");}});
+ document.getElementById("language").addEventListener("click",()=>{
+   language=language==="en"?"fr":"en";document.documentElement.lang=language;document.getElementById("language").textContent=language==="en"?"FR":"EN";
+   document.querySelectorAll("[data-en][data-fr]").forEach(el=>el.textContent=el.dataset[language]);
+ });
+})();
+</script>
+</body>
+</html>
