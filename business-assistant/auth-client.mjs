@@ -85,8 +85,9 @@ export function createAuthClient({ supabaseUrl, anonKey, fetchImpl = fetch }) {
     isConfigured: true,
     hasSession: () => Boolean(session?.access_token),
     currentUser: () => session?.user ?? null,
-    async signUp(email, password) {
-      const result = await request("/auth/v1/signup", { method: "POST", body: { email, password } });
+    async signUp(email, password, emailRedirectTo) {
+      const redirect = emailRedirectTo ? `?redirect_to=${encodeURIComponent(emailRedirectTo)}` : "";
+      const result = await request(`/auth/v1/signup${redirect}`, { method: "POST", body: { email, password } });
       session = result.session ?? null;
       return { user: result.user ?? null, needsEmailConfirmation: !session };
     },
