@@ -35,7 +35,7 @@ try {
 const { createAuthClient } = await import("../prototype/auth-client.mjs");
 const $ = (id) => document.getElementById(id);
 const config = window.ASTRION_CONFIG;
-const auth = createAuthClient(config);
+const auth = createAuthClient({ supabaseUrl: config?.supabaseUrl, anonKey: config?.supabaseAnonKey });
 let memberships = [];
 let activeTenantId = null;
 let records = [];
