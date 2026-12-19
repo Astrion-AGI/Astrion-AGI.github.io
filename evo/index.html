@@ -28,7 +28,11 @@
 </main>
 <script src="../prototype/backend-config.js"></script>
 <script type="module">
-import { createAuthClient } from "../prototype/auth-client.mjs";
+const bootStatus = document.getElementById("authStatus");
+if (bootStatus) bootStatus.textContent = "Initializing secure sign-in…";
+async function bootEvo() {
+try {
+const { createAuthClient } = await import("../prototype/auth-client.mjs");
 const $ = (id) => document.getElementById(id);
 const config = window.ASTRION_CONFIG;
 const auth = createAuthClient(config);
@@ -156,4 +160,11 @@ $("importFile").onchange = async (event) => {
  }catch(e){status("appStatus","Import failed: "+e.message,true);}
  finally{event.target.value="";}
 };
+} catch (error) {
+ const target = document.getElementById("authStatus");
+ if (target) { target.textContent = "E.V.O. could not initialize: " + String(error?.message || error).slice(0,220); target.classList.add("error"); }
+ console.error("ASTRION E.V.O. initialization failed:", error);
+}
+}
+bootEvo();
 </script></body></html>
