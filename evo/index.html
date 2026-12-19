@@ -33,7 +33,7 @@ const bootStatus = document.getElementById("authStatus");
 if (bootStatus) bootStatus.textContent = "Initializing secure sign-in…";
 async function bootEvo() {
 try {
-const { createAuthClient } = await import("../prototype/auth-client.mjs");
+const { createAuthClient } = await import("../prototype/auth-client.mjs?v=0.4.1");
 const $ = (id) => document.getElementById(id);
 const config = window.ASTRION_CONFIG;
 const auth = createAuthClient({ supabaseUrl: config?.supabaseUrl, anonKey: config?.supabaseAnonKey });
