@@ -45,7 +45,7 @@ async function sendSharedFrames(){
   const blob=frames[i].blob;if(blob.size>400000)throw Error("A frame exceeds the 400 KB safety limit.");
   const bytes=await blob.arrayBuffer();const digest=await crypto.subtle.digest("SHA-256",bytes);
   const sha256=Array.from(new Uint8Array(digest)).map(v=>v.toString(16).padStart(2,"0")).join("");
-  evidence.push({videoTitle:title,videoUrl:sourceUrl,timeSeconds:Number(frames[i].timeSeconds??i*3),sha256,dataUrl:await blobDataUrl(blob)});
+  evidence.push({videoTitle:title,videoUrl:sourceUrl,timeSeconds:Number(frames[i].timeSeconds??i*2.5),sha256,dataUrl:await blobDataUrl(blob)});
  }
  const payload={query:"Analyze these user-consented video frames for gameplay and visual design observations.",targetUrl:sourceUrl,maxVideos:1,frameEvidence:evidence};
  const id=await authFetch("/rest/v1/rpc/evo_enqueue_workspace_command",{method:"POST",auth:true,body:JSON.stringify({p_command:"video_research",p_payload:payload})});
