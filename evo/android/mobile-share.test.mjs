@@ -9,7 +9,7 @@ test("E.V.O. Android PWA accepts bounded image evidence shares", async () => {
   assert.deepEqual(manifest.share_target.params.files, [{ name: "frames", accept: ["image/jpeg", "image/png"] }]);
   const sw = await readFile(new URL("./sw.js", import.meta.url), "utf8");
   assert.match(sw, /form\.getAll\("frames"\)/);
-  assert.match(sw, /2400000/);
+  assert.match(sw, /900000/);
   assert.match(sw, /\.\.\/\?shared=frames/);
   const app = await readFile(new URL("./app.js", import.meta.url), "utf8");
   assert.match(app, /async function sendSharedFrames/);
