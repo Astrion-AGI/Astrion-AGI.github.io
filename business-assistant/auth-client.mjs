@@ -85,9 +85,8 @@ export function createAuthClient({ supabaseUrl, anonKey, fetchImpl = fetch }) {
     isConfigured: true,
     hasSession: () => Boolean(session?.access_token),
     currentUser: () => session?.user ?? null,
-    async signUp(email, password, emailRedirectTo) {
-      const redirect = emailRedirectTo ? `?redirect_to=${encodeURIComponent(emailRedirectTo)}` : "";
-      const result = await request(`/auth/v1/signup${redirect}`, { method: "POST", body: { email, password } });
+    async signUp(email, password) {
+      const result = await request("/auth/v1/signup", { method: "POST", body: { email, password } });
       session = result.session ?? null;
       return { user: result.user ?? null, needsEmailConfirmation: !session };
     },
@@ -122,16 +121,6 @@ export function createAuthClient({ supabaseUrl, anonKey, fetchImpl = fetch }) {
         authenticated: true,
       });
     },
-    async health() {
-      return request("/functions/v1/api/health");
-    },
-    async generateDraft(enquiryId) {
-      if (!session?.access_token) throw new Error("Sign in first.");
-      const result = await request("/functions/v1/api/drafts", {
-        method: "POST", authenticated: true, body: { enquiry_id: enquiryId },
-      });
-      return result;
-    },
     async listEnquiries(tenantId) {
       if (!session?.access_token) throw new Error("Sign in first.");
       const query = new URLSearchParams({ tenant_id: tenantId });
@@ -151,6 +140,106 @@ export function createAuthClient({ supabaseUrl, anonKey, fetchImpl = fetch }) {
         method: "PATCH", authenticated: true, body: input,
       });
       return result.data;
+    },
+    async listEvoRecords(tenantId, recordType) {
+      if (!session?.access_token) throw new Error("Sign in first.");
+      const query = new URLSearchParams({ tenant_id: tenantId });
+      if (recordType) query.set("record_type", recordType);
+      const result = await request(`/functions/v1/api/evo-records?${query}`, { authenticated: true });
+      return result.data ?? [];
+    },
+    async createEvoRecord(input) {
+      if (!session?.access_token) throw new Error("Sign in first.");
+      const result = await request("/functions/v1/api/evo-records", {
+        method: "POST", authenticated: true, body: input,
+      });
+      return result.data;
+    },
+    async updateEvoRecord(id, input) {
+      if (!session?.access_token) throw new Error("Sign in first.");
+      const result = await request(`/functions/v1/api/evo-records/${encodeURIComponent(id)}`, {
+        method: "PATCH", authenticated: true, body: input,
+      });
+      return result.data;
+    },
+    async deleteEvoRecord(id) {
+      if (!session?.access_token) throw new Error("Sign in first.");
+      return request(`/functions/v1/api/evo-records/${encodeURIComponent(id)}`, {
+        method: "DELETE", authenticated: true,
+      });
+    },
+    async enqueueWorkspaceCommand(command, payload = {}) {
+      if (!session?.access_token) throw new Error("Sign in before controlling the Codespace.");
+      if (!["workspace_status", "workspace_read", "workspace_apply", "workspace_test", "code_generate", "code_repair", "codespaces_status", "codespaces_start", "codespaces_stop", "codespaces_restart", "engineering_task_create", "engineering_task_get", "engineering_task_transition", "engineering_task_attach", "engineering_task_approve"].includes(command)) {
+        throw new Error("Unsupported E.V.O. workspace command.");
+      }
+      return request("/rest/v1/rpc/evo_enqueue_workspace_command", {
+        method: "POST", authenticated: true,
+        body: { p_command: command, p_payload: payload },
+      });
+    },
+    async getWorkspaceCommand(commandId) {
+      if (!session?.access_token) throw new Error("Sign in before reading Codespace command results.");
+      if (typeof commandId !== "string" || !/^[0-9a-f-]{36}$/i.test(commandId)) throw new Error("Invalid workspace command ID.");
+      return request("/rest/v1/rpc/evo_get_workspace_command", {
+        method: "POST", authenticated: true,
+        body: { p_id: commandId },
+      });
+    },
+    async getApiHealth() {
+      return request("/functions/v1/api/health");
+    },
+    async runGeminiSyntheticTest(tenantId) {
+      if (!session?.access_token) throw new Error("Sign in to ASTRION first.");
+      return request("/functions/v1/api/evo/synthetic-test", {
+        method: "POST", authenticated: true,
+        body: { tenant_id: tenantId, confirm_free_test: true },
+      });
+    },
+
+    async runGroqSyntheticTest(tenantId) {
+      if (!session?.access_token) throw new Error("Sign in to ASTRION first.");
+      return request("/functions/v1/api/evo/synthetic-groq-test", { method: "POST", authenticated: true, body: { tenant_id: tenantId, confirm_free_test: true } });
+    },
+    async generateFourProviderSyntheticDraft(tenantId, enquiryId) {
+      if (!session?.access_token) throw new Error("Sign in to ASTRION first.");
+      return request("/functions/v1/api/evo/synthetic-draft", {
+        method: "POST", authenticated: true,
+        body: { tenant_id: tenantId, enquiry_id: enquiryId, confirm_synthetic_only: true },
+      });
+    },
+    async generateGeminiSyntheticDraft(tenantId, enquiryId) {
+      if (!session?.access_token) throw new Error("Sign in to ASTRION first.");
+      return request("/functions/v1/api/evo/synthetic-draft", {
+        method: "POST", authenticated: true,
+        body: { tenant_id: tenantId, enquiry_id: enquiryId, confirm_synthetic_only: true },
+      });
+    },
+    async analyzeEvoFeedback(tenantId, command, feedbackText) {
+      if (!session?.access_token) throw new Error("Sign in to ASTRION first.");
+      return request("/functions/v1/api/evo/improve", {
+        method: "POST", authenticated: true,
+        body: { tenant_id: tenantId, command, feedback_text: feedbackText },
+      });
+    },
+    async getYoutubeStatus() {
+      if (!session?.access_token) throw new Error("Sign in to ASTRION first.");
+      return request("/functions/v1/evo-youtube-oauth/status", { authenticated: true });
+    },
+    async startYoutubeConnection() {
+      if (!session?.access_token) throw new Error("Sign in to ASTRION first.");
+      return request("/functions/v1/evo-youtube-oauth/start", { method: "POST", authenticated: true, body: {} });
+    },
+    async getYoutubeChannel() {
+      if (!session?.access_token) throw new Error("Sign in to ASTRION first.");
+      return request("/functions/v1/evo-youtube-oauth/channel", { authenticated: true });
+    },
+    async analyzeDriveDocument(fileName, documentText) {
+      if (!session?.access_token) throw new Error("Sign in to ASTRION first.");
+      return request("/functions/v1/api/drive/analyze", {
+        method: "POST", authenticated: true,
+        body: { file_name: fileName, document_text: documentText },
+      });
     },
   });
 }
