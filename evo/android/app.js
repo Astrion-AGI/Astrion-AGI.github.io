@@ -37,9 +37,9 @@ async function sendSharedFrames(){
  const db=await evidenceDb(),tx=db.transaction("frames","readonly"),req=tx.objectStore("frames").getAll();
  const frames=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});db.close();
  if(!frames.length||frames.length>6)throw Error("Capture one to six frames before sending.");
- const sourceRaw=$("videoUrl").value.trim();const sourceUrl=sourceRaw?valid(sourceRaw):"";
+ const queued=queue()[0];const sourceRaw=$("videoUrl").value.trim()||queued?.url||"";const sourceUrl=sourceRaw?valid(sourceRaw):"";
  if(sourceUrl&&!["youtube.com","www.youtube.com","m.youtube.com","youtu.be","www.youtu.be","twitch.tv","www.twitch.tv","m.twitch.tv","clips.twitch.tv"].includes(new URL(sourceUrl).hostname.toLowerCase()))throw Error("Use a public YouTube or Twitch URL.");
- const title=$("videoTitle").value.trim().slice(0,180)||"User-captured gameplay";
+ const title=$("videoTitle").value.trim().slice(0,180)||queued?.title||"User-captured gameplay";
  const evidence=[];
  for(let i=0;i<frames.length;i++){
   const blob=frames[i].blob;if(blob.size>150000)throw Error("A frame exceeds the 400 KB safety limit.");
@@ -51,6 +51,6 @@ async function sendSharedFrames(){
  const id=await authFetch("/rest/v1/rpc/evo_enqueue_workspace_command",{method:"POST",auth:true,body:JSON.stringify({p_command:"video_research",p_payload:payload})});
  if(typeof id!=="string")throw Error("E.V.O. did not return a frame-analysis job ID.");
  status("Captured frames sent to E.V.O. for visual analysis. Waiting for a verified result…");
- pollCommand(id,"frames");
+ pollCommand(id,queued?.id||"frames");
 }
 if(new URLSearchParams(location.search).get("shared")==="frames"){status("Android video frames received on this phone. They are local evidence only.");history.replaceState(null,"",location.pathname);renderSharedFrames().catch(e=>status("Could not open shared frames: "+e.message))}
