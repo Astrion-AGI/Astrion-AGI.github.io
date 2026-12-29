@@ -3,7 +3,7 @@ const DB="astrion-evo-evidence",STORE="frames";
 function openEvidenceDb(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE,{keyPath:"id"})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
 async function saveSharedFrames(form){
  const db=await openEvidenceDb();
- const files=form.getAll("frames").filter(f=>f instanceof File&&/^image\\/(jpeg|png)$/.test(f.type)).slice(0,6);
+ const files=form.getAll("frames").filter(f=>f instanceof File&&/^image\/(jpeg|png)$/.test(f.type)).slice(0,6);
  const accepted=files.filter(f=>f.size>0&&f.size<=400000);
  if(!accepted.length||accepted.reduce((n,f)=>n+f.size,0)>2400000)throw Error("Frames exceed the six-image / 2.4 MB limit.");
  const tx=db.transaction(STORE,"readwrite"),store=tx.objectStore(STORE);store.clear();
