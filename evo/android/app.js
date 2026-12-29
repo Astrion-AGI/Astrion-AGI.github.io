@@ -42,7 +42,7 @@ async function sendSharedFrames(){
  const title=$("videoTitle").value.trim().slice(0,180)||"User-captured gameplay";
  const evidence=[];
  for(let i=0;i<frames.length;i++){
-  const blob=frames[i].blob;if(blob.size>400000)throw Error("A frame exceeds the 400 KB safety limit.");
+  const blob=frames[i].blob;if(blob.size>150000)throw Error("A frame exceeds the 400 KB safety limit.");
   const bytes=await blob.arrayBuffer();const digest=await crypto.subtle.digest("SHA-256",bytes);
   const sha256=Array.from(new Uint8Array(digest)).map(v=>v.toString(16).padStart(2,"0")).join("");
   evidence.push({videoTitle:title,videoUrl:sourceUrl,timeSeconds:Number(frames[i].timeSeconds??i*2.5),sha256,dataUrl:await blobDataUrl(blob)});
