@@ -1,0 +1,24 @@
+name: E.V.O. Android PWA checks
+on:
+  pull_request:
+    paths:
+      - "evo/android/**"
+      - ".github/workflows/evo-android-checks.yml"
+  push:
+    branches: [main]
+    paths:
+      - "evo/android/**"
+      - ".github/workflows/evo-android-checks.yml"
+permissions:
+  contents: read
+jobs:
+  mobile-pwa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Check mobile app JavaScript
+        run: |
+          node --check evo/android/app.js
+          node --check evo/android/sw.js
+      - name: Test Android frame share handoff
+        run: node --test evo/android/mobile-share.test.mjs
