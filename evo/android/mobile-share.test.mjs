@@ -15,4 +15,6 @@ test("E.V.O. Android PWA accepts bounded image evidence shares", async () => {
   assert.match(app, /async function sendSharedFrames/);
   assert.match(app, /evo_enqueue_workspace_command/);
   assert.match(app, /frameEvidence/);
+  assert.match(app, /queue\(\)\[0\]/);
+  assert.match(app, /blob.size>150000/);
 });
