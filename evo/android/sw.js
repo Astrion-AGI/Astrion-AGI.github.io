@@ -7,7 +7,7 @@ async function saveSharedFrames(form){
  const accepted=files.filter(f=>f.size>0&&f.size<=400000);
  if(!accepted.length||accepted.reduce((n,f)=>n+f.size,0)>2400000)throw Error("Frames exceed the six-image / 2.4 MB limit.");
  const tx=db.transaction(STORE,"readwrite"),store=tx.objectStore(STORE);store.clear();
- for(let i=0;i<accepted.length;i++){const file=accepted[i];store.put({id:crypto.randomUUID(),name:file.name.slice(0,120),type:file.type,blob:file,createdAt:new Date().toISOString(),timeSeconds:i*3})}
+ for(let i=0;i<accepted.length;i++){const file=accepted[i];store.put({id:crypto.randomUUID(),name:file.name.slice(0,120),type:file.type,blob:file,createdAt:new Date().toISOString(),timeSeconds:i*2.5})}
  await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});
  db.close();return accepted.length
 }
