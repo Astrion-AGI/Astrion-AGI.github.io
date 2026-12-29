@@ -170,6 +170,7 @@ $("geminiTest").onclick=async()=>{
   $("geminiTest").disabled=true;$("geminiTestStatus").textContent="Running one fixed synthetic Gemini request…";
   try{
     const result=await backendClient.runGeminiSyntheticTest(activeTenantId);
+    if(result?.provider!=="gemini"||result?.synthetic_only!==true||result?.other_providers_called!==false||result?.global_live_ai_switch_changed!==false||result?.estimated_max_cost_usd!==0)throw new Error("The Gemini response did not satisfy ASTRION safety checks.");
     $("geminiTestStatus").textContent=t("geminiTestDone")+" Provider: "+safe(result.provider)+" • Model: "+safe(result.model)+" • No fallback. "+safe(result.response||"");
   }catch(error){$("geminiTestStatus").textContent=t("geminiTestFailed")+" "+safe(error.message);}
   finally{$("geminiTest").disabled=false;}
