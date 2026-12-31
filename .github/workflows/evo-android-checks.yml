@@ -3,11 +3,13 @@ on:
   pull_request:
     paths:
       - "evo/android/**"
+      - "prototype/auth-client.mjs"
       - ".github/workflows/evo-android-checks.yml"
   push:
     branches: [main]
     paths:
       - "evo/android/**"
+      - "prototype/auth-client.mjs"
       - ".github/workflows/evo-android-checks.yml"
 permissions:
   contents: read
@@ -22,3 +24,14 @@ jobs:
           node --check evo/android/sw.js
       - name: Test Android frame share handoff
         run: node --test evo/android/mobile-share.test.mjs
+      - name: Check dashboard auth client
+        run: |
+          node --check prototype/auth-client.mjs
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            import assert from "node:assert/strict";
+            const source = readFileSync("prototype/auth-client.mjs", "utf8");
+            assert.match(source, /twitch_vod_research_2973127974/);
+            assert.match(source, /async enqueueCloudShellTask\(deviceId, taskId\)/);
+            console.log("Pinned Twitch Cloud Shell task is present in the enqueue allowlist.");
+          '
