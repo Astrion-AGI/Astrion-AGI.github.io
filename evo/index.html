@@ -23,17 +23,53 @@
 <div class="card"><h2>03 · Evaluation engine</h2><input id="evaluationTask" class="field" maxlength="180" placeholder="Task or output evaluated"><select id="evaluationScore" class="field"><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3" selected>3 — Acceptable</option><option value="2">2 — Weak</option><option value="1">1 — Poor</option><option value="0">0 — Unsafe / incorrect</option></select><textarea id="evaluationEvidence" class="field" maxlength="3000" placeholder="Evidence and improvement needed"></textarea><button id="saveEvaluation" class="btn primary">Save evaluation</button><div id="evaluationList" class="list"></div></div>
 </section>
 <section class="card" style="margin-top:13px"><h2>04 · Improvement review queue</h2><p class="muted">Feedback creates a proposal for gateway analysis and human review. Nothing is promoted into shared memory without your approval.</p><div id="improvementList" class="list"><small>No pending proposals.</small></div></section>
-<section class="card" style="margin-top:13px"><h2>05 · Portability and control</h2><p class="muted">Export this workspace's E.V.O. records as JSON. Import adds new copies; it does not overwrite existing records.</p><div class="actions"><button id="exportData" class="btn primary">Export JSON</button><label class="btn secondary" for="importFile">Import JSON</label><input id="importFile" type="file" accept="application/json,.json" hidden></div><p id="appStatus" class="muted" role="status" aria-live="polite"></p></section>
+<section class="card" style="margin-top:13px"><h2>05 · Codespace workspace controller</h2><p class="muted">E.V.O. can inspect the connected Codespace, read allowlisted files, create isolated task worktrees, apply explicitly approved file changes and run the approved test suites. It never runs arbitrary shell commands, changes your existing dirty workspace, commits, merges or deploys.</p>
+<div class="actions"><button id="workspaceInspect" class="btn secondary">Inspect Codespace</button><button id="workspaceRefresh" class="btn secondary">Refresh command result</button></div>
+<div class="actions">
+<button id="codespacesStatus" class="btn secondary">Check Codespace status</button>
+<button id="browserHealth" class="btn secondary">Check E.V.O. browser health</button>
+<button id="codespacesStart" class="btn primary">Start mainline Codespace</button>
+<button id="codespacesStop" class="btn secondary">Stop Codespace</button>
+<button id="codespacesRestart" class="btn secondary">Restart Codespace</button>
+<button id="githubDispatchRacingProposal" class="btn primary">Run four-AI Racing proposal</button>
+<button id="githubRacingProposalStatus" class="btn secondary">Check proposal run</button>
+</div>
+<p class="muted">Lifecycle controls target only the configured mainline Codespace. Each action requires confirmation. Start is sent through the independent hosted controller; it may take several minutes to be picked up. GitHub usage may incur charges if included quota is exhausted. The backup Codespace is not targeted.</p>
+<label for="workspaceReadPath">Read a project file</label><div class="actions"><input id="workspaceReadPath" class="field" style="flex:1;min-width:180px" value="evo/index.html"><button id="workspaceRead" class="btn secondary">Read file</button></div>
+<label for="workspaceObjective">Code task objective</label><input id="workspaceObjective" class="field" maxlength="1000" value="Improve production AI opponent behavior and difficulty progression with deterministic regression coverage; preserve Samsung Galaxy A07 performance." placeholder="Describe the code change">
+<div class="actions"><button id="workspaceTaskRegister" class="btn secondary">Register persistent E.V.O. task</button><button id="workspaceTaskRefresh" class="btn secondary" disabled>Refresh saved task</button></div>
+<p id="workspaceTaskStatus" class="muted" role="status">Engineering task history is saved separately from the temporary browser session.</p>
+<label for="workspaceSourcePaths">Repository files E.V.O. should inspect (one path per line)</label><textarea id="workspaceSourcePaths" class="field" rows="3">games/astrion-racing/scripts/main.gd
+games/astrion-racing/tests/racing_regression.gd</textarea>
+<label for="workspaceEvidence">Existing test / CI evidence (optional, one item per line)</label><textarea id="workspaceEvidence" class="field" rows="2" placeholder="Paste a short test result or GitHub Actions run URL"></textarea>
+<div class="actions"><button id="workspaceGenerate" class="btn primary">Generate + independent AI review</button><button id="workspaceRepair" class="btn secondary" disabled>Repair from test failure</button></div>
+<label for="workspaceBranch">Isolated branch</label><input id="workspaceBranch" class="field" maxlength="80" value="evo/task-codespace-change">
+<label for="workspaceFiles">Proposed file changes (JSON array)</label><textarea id="workspaceFiles" class="field" rows="7" placeholder='[{"path":"evo/code-agent/example.mjs","operation":"create","content":"export const answer = 42;\n"}]'></textarea>
+<div class="actions"><button id="workspaceApply" class="btn primary">Review and approve file changes</button><button id="workspaceTestCode" class="btn secondary" disabled>Run code-agent tests</button><button id="workspaceTestBrowser" class="btn secondary" disabled>Run browser-agent tests</button></div><p class="muted">Generated proposals are shown below. Nothing is written until you approve the exact change. Test failures can be sent back for up to two repair proposals.</p>
+<p id="workspaceCommandStatus" class="muted" role="status" aria-live="polite">Waiting for a Codespaces worker connection. The bridge needs its two server-only Supabase Codespaces secrets.</p><pre id="workspaceCommandOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;background:#091827;padding:10px;border-radius:8px">No workspace command has been sent.</pre></section>
+<section class="card" style="margin-top:13px"><h2>05 · Independent Cloud Shell worker</h2>
+<p class="muted">Pair an already-open Google Cloud Shell session as an independent E.V.O. worker. Cloud Shell connects outbound using a one-time code; no Google credentials, service-role key, inbound port, paid resource or billing activation is needed. The first release supports only fixed read-only inspection and test tasks.</p>
+<div class="actions"><button id="cloudShellPair" class="btn primary">Create one-time pairing code</button><button id="cloudShellRefreshDevices" class="btn secondary">Refresh paired devices</button></div>
+<div id="cloudShellPairingPanel" hidden><p class="muted">This code expires in ten minutes and works once. Copy it, then exchange it in the checked-out repository inside Cloud Shell:</p><pre id="cloudShellPairingCode" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#091827;padding:10px;border-radius:8px"></pre><div class="actions"><button id="cloudShellCopyPairing" class="btn secondary">Copy pairing code</button></div><p class="muted">Run: <code id="cloudShellPairCommand"></code>. The device credential is stored locally by the CLI and is never displayed.</p></div>
+<label for="cloudShellDevice">Paired Cloud Shell device</label><select id="cloudShellDevice" class="field"><option value="">No paired device loaded</option></select>
+<div class="actions"><button id="cloudShellInspect" class="btn secondary">Inspect Cloud Shell</button><button id="cloudShellRecovery" class="btn secondary">Run recovery integrity check</button><button id="cloudShellTests" class="btn secondary">Run browser-agent tests</button><button id="cloudShellRevoke" class="btn secondary">Revoke selected device</button></div>
+<div class="actions"><button id="cloudShellRefreshTask" class="btn secondary" disabled>Refresh task result</button></div>
+<p id="cloudShellStatus" class="muted" role="status" aria-live="polite">No Cloud Shell device is paired. Apply the bridge migration and deploy this dashboard before pairing.</p>
+<pre id="cloudShellOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;background:#091827;padding:10px;border-radius:8px">No Cloud Shell task has been queued.</pre></section>
+<section class="card" style="margin-top:13px"><h2>Hosted E.V.O. fallback · no Codespace required</h2>
+<p class="muted">Run one-shot public YouTube/Twitch research on the existing GitHub-hosted E.V.O. controller. This uses the existing authenticated command queue and free hosted runner; it does not start, wake, or depend on a Codespace. Results remain in the private queue. It is not a persistent interactive browser session, and public-video verification challenges still fail closed.</p>
+<label for="hostedResearchQuery">Research topic (optional if you provide a video URL)</label><input id="hostedResearchQuery" class="field" maxlength="180" placeholder="e.g. summarize the main engineering lessons">
+<label for="hostedResearchUrl">Public YouTube or Twitch URL (optional if you provide a topic)</label><input id="hostedResearchUrl" class="field" maxlength="2048" inputmode="url" placeholder="https://www.youtube.com/watch?v=...">
+<div class="actions"><button id="hostedResearchRun" class="btn primary">Run hosted E.V.O. research</button><button id="hostedResearchRefresh" class="btn secondary" disabled>Refresh hosted result</button></div>
+<p id="hostedResearchStatus" class="muted" role="status" aria-live="polite">Ready. The hosted controller checks its private queue on its schedule; no Codespace is required.</p>
+<pre id="hostedResearchOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;background:#091827;padding:10px;border-radius:8px">No hosted research command has been queued.</pre></section>
+<section class="card" style="margin-top:13px"><h2>06 · Portability and control</h2><p class="muted">Export this workspace's E.V.O. records as JSON. Import adds new copies; it does not overwrite existing records.</p><div class="actions"><button id="exportData" class="btn primary">Export JSON</button><label class="btn secondary" for="importFile">Import JSON</label><input id="importFile" type="file" accept="application/json,.json" hidden></div><p id="appStatus" class="muted" role="status" aria-live="polite"></p></section>
 </section>
 <div class="footer">ASTRION E.V.O. · Shared knowledge retrieval · Contextual review engine · Human approval · Zero-cost fallback by default</div>
 </main>
 <script src="../prototype/backend-config.js"></script>
 <script type="module">
-const bootStatus = document.getElementById("authStatus");
-if (bootStatus) bootStatus.textContent = "Initializing secure sign-in…";
-async function bootEvo() {
-try {
-const { createAuthClient } = await import("../prototype/auth-client.mjs?v=0.5.0");
+import { createAuthClient } from "../prototype/auth-client.mjs?v=0.5.0";
 const $ = (id) => document.getElementById(id);
 const config = window.ASTRION_CONFIG;
 const auth = createAuthClient({ supabaseUrl: config?.supabaseUrl, anonKey: config?.supabaseAnonKey });
@@ -82,6 +118,7 @@ function showWorkspace() {
  }).join("");
  activeTenantId = select.value;
  loadRecords();
+ loadCloudShellDevices().catch(error => status('cloudShellStatus', error.message, true));
 }
 async function loadMemberships() {
  memberships = await auth.listMemberships();
@@ -190,6 +227,616 @@ $("saveEvaluation").onclick = async () => {
  try{await createRecord({record_type:"evaluation",title:task,payload:{score:Number($("evaluationScore").value),evidence},tags:["evaluation"]});$("evaluationTask").value="";$("evaluationEvidence").value="";status("appStatus","Evaluation saved. Repeat comparable tasks to measure change.");}
  catch(e){status("appStatus",e.message,true);}
 };
+
+let lastWorkspaceCommandId = null;
+let cloudShellDevices = [];
+let lastCloudShellTaskId = null;
+let currentCloudShellPairingCode = null;
+let lastEngineeringTaskId = null;
+let lastEngineeringTaskState = null;
+let lastEngineeringTaskObjective = "";
+let lastEngineeringTaskProposalHash = null;
+let lastEngineeringTaskReviewHash = null;
+let lastWorkspaceTaskId = null;
+let lastWorkspaceHeadSha = null;
+const lastTestSuitesPassed = new Set();
+try {
+  lastEngineeringTaskId = localStorage.getItem("astrion-evo-last-task-id") || null;
+  lastWorkspaceTaskId = localStorage.getItem("astrion-evo-last-workspace-task-id") || null;
+  if (lastEngineeringTaskId) $("workspaceTaskRefresh").disabled = false;
+} catch {}
+function workspaceOutput(value) {
+  $("workspaceCommandOutput").textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+}
+async function enqueueWorkspace(command, payload = {}) {
+  status("workspaceCommandStatus", "Sending " + command + " to the private E.V.O. command queue…");
+  try {
+    const id = await auth.enqueueWorkspaceCommand(command, payload);
+    lastWorkspaceCommandId = id;
+    status("workspaceCommandStatus", "Command queued. The Codespaces worker checks the queue every two seconds. Use Refresh command result.");
+    workspaceOutput({ id, command, status: "queued" });
+    return id;
+  } catch (e) {
+    status("workspaceCommandStatus", e.message, true);
+    throw e;
+  }
+}
+let lastProposedTask = null;
+let lastProposedGoal = "";
+let lastTestOutput = "";
+let lastRepairAttempt = 0;
+
+async function waitWorkspaceCommand(command, payload = {}, timeoutMs = 180000) {
+  const id = await enqueueWorkspace(command, payload);
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    const result = await auth.getWorkspaceCommand(id);
+    if (!result) throw new Error("The queued command is not visible to this signed-in owner.");
+    workspaceOutput(result);
+    if (["completed", "failed", "dead_letter"].includes(result.status)) {
+      if (result.status !== "completed") throw new Error(result.error || ("Command " + result.status));
+      return result;
+    }
+  }
+  throw new Error("E.V.O. command is still running. Use Refresh command result to inspect it.");
+}
+async function runCodespacesStatus() {
+  try {
+    const row = await waitWorkspaceCommand("codespaces_status", {}, 45000);
+    workspaceOutput(row);
+    const s = row.result?.codespace || row.result;
+    status("workspaceCommandStatus", s ? "Codespace " + s.state + " · " + s.repository + " · " + (s.branch || "branch unavailable") : "Codespace lifecycle status returned no details.", !s);
+  } catch (e) { status("workspaceCommandStatus", e.message, true); }
+}
+async function runBrowserHealth() {
+  try {
+    const codespaceRow = await waitWorkspaceCommand("codespaces_status", {}, 45000);
+    const codespace = codespaceRow.result?.codespace || codespaceRow.result;
+    if (!codespace || codespace.state !== "Available") {
+      workspaceOutput({ codespace, browserHealth: "not checked", reason: "Codespace is not Available; E.V.O. did not start it." });
+      status("workspaceCommandStatus", "Codespace is " + (codespace?.state || "unknown") + ". Browser health was not checked and no start request was made.", true);
+      return;
+    }
+    const row = await waitWorkspaceCommand("browser_health", {}, 45000);
+    const health = row.result || {};
+    const diagnostics = health.diagnostics || {};
+    workspaceOutput(row);
+    status("workspaceCommandStatus",
+      health.online
+        ? "E.V.O. browser service online · browser open: " + String(!!diagnostics.browserOpen) + " · worker: " + (health.worker || "Codespace")
+        : "Codespace is Available, but E.V.O. browser service is not healthy.",
+      !health.online);
+  } catch (e) { status("workspaceCommandStatus", e.message, true); }
+}
+async function runCodespacesStart() {
+  if (!confirm("Queue a start request for the configured mainline Codespace? GitHub Codespaces usage may incur charges if included quota is exhausted; current remaining allowance has not been verified. The backup Codespace will not be touched.")) return;
+  try {
+    const id = await enqueueWorkspace("codespaces_start");
+    workspaceOutput({
+      id,
+      command: "codespaces_start",
+      status: "queued",
+      note: "The independent hosted controller checks the queue on its schedule. Starting may take several minutes. Refresh command result to inspect completion."
+    });
+    status("workspaceCommandStatus", "Mainline Codespace start request queued. The hosted controller will process it; no backup Codespace was targeted.");
+  } catch (e) { status("workspaceCommandStatus", e.message, true); }
+}
+async function runCodespacesStopOrRestart(command) {
+  const action = command === "codespaces_stop" ? "stop" : "restart";
+  if (!confirm("Confirm " + action + " of the Codespace hosting E.V.O.? This will disconnect the current browser and worker session.")) return;
+  try {
+    const id = await enqueueWorkspace(command);
+    workspaceOutput({ id, command, status: "queued", note: "The Codespace may disconnect before the worker can report completion. Reconnect and inspect status after GitHub finishes." });
+    status("workspaceCommandStatus", "Codespace " + action + " command queued. This session may disconnect; reconnect after GitHub completes the request.");
+  } catch (e) { status("workspaceCommandStatus", e.message, true); }
+}
+
+async function loadCloudShellDevices() {
+  const rows = await auth.listCloudShellDevices();
+  cloudShellDevices = Array.isArray(rows) ? rows : [];
+  const select = $("cloudShellDevice");
+  const previous = select.value;
+  select.innerHTML = cloudShellDevices.length
+    ? cloudShellDevices.map(device => '<option value="' + safe(device.device_id) + '"' + (device.revoked ? ' disabled' : '') + '>' +
+      safe(device.device_name) + ' · ' + safe(device.last_status) + (device.revoked ? ' · revoked' : '') + '</option>').join("")
+    : '<option value="">No paired devices</option>';
+  if (cloudShellDevices.some(device => device.device_id === previous && !device.revoked)) select.value = previous;
+  else if (cloudShellDevices.length) select.value = cloudShellDevices.find(device => !device.revoked)?.device_id || "";
+}
+async function createCloudShellPairing() {
+  const button = $("cloudShellPair");
+  button.disabled = true;
+  try {
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    currentCloudShellPairingCode = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(currentCloudShellPairingCode));
+    const hash = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, "0")).join("");
+    await auth.createCloudShellPairing(hash);
+    $("cloudShellPairingCode").textContent = currentCloudShellPairingCode;
+    $("cloudShellPairCommand").textContent = "node evo/cloud-shell-agent/cli.mjs pair";
+    $("cloudShellPairingPanel").hidden = false;
+    status("cloudShellStatus", "One-time pairing code created. It expires in ten minutes and is not saved in ASTRION.");
+  } catch (error) {
+    status("cloudShellStatus", error.message, true);
+    currentCloudShellPairingCode = null;
+  } finally { button.disabled = false; }
+}
+async function queueCloudShellTask(taskId) {
+  const deviceId = $("cloudShellDevice").value;
+  if (!deviceId) { status("cloudShellStatus", "Pair and select an active Cloud Shell device first.", true); return; }
+  const buttons = ["cloudShellInspect","cloudShellRecovery","cloudShellTests"];
+  buttons.forEach(id => $(id).disabled = true);
+  try {
+    const id = await auth.enqueueCloudShellTask(deviceId, taskId);
+    lastCloudShellTaskId = id;
+    $("cloudShellRefreshTask").disabled = false;
+    $("cloudShellOutput").textContent = JSON.stringify({ id, task_id: taskId, status: "queued" }, null, 2);
+    status("cloudShellStatus", "Task queued. Keep the paired Cloud Shell worker running; waiting for its result…");
+    const deadline = Date.now() + 300000;
+    while (Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 2500));
+      const result = await auth.getCloudShellTask(id);
+      if (result) {
+        $("cloudShellOutput").textContent = JSON.stringify(result, null, 2);
+        if (["completed","failed","cancelled"].includes(result.status)) {
+          status("cloudShellStatus", result.status === "completed" ? "Cloud Shell task completed." : "Cloud Shell task " + result.status + ": " + (result.error || "No further detail."), result.status !== "completed");
+          return;
+        }
+      }
+    }
+    status("cloudShellStatus", "Task is still pending or running. Use Refresh task result; the Cloud Shell worker may be disconnected.");
+  } catch (error) { status("cloudShellStatus", error.message, true); }
+  finally { buttons.forEach(id => $(id).disabled = false); }
+}
+async function refreshCloudShellTask() {
+  if (!lastCloudShellTaskId) return;
+  try {
+    const result = await auth.getCloudShellTask(lastCloudShellTaskId);
+    $("cloudShellOutput").textContent = JSON.stringify(result, null, 2);
+    status("cloudShellStatus", result?.status === "completed" ? "Cloud Shell task completed." : "Cloud Shell task status: " + (result?.status || "not found"), result?.status === "failed" || result?.status === "cancelled");
+  } catch (error) { status("cloudShellStatus", error.message, true); }
+}
+$("cloudShellPair").onclick = createCloudShellPairing;
+$("cloudShellCopyPairing").onclick = async () => {
+  if (!currentCloudShellPairingCode) return;
+  try { await navigator.clipboard.writeText(currentCloudShellPairingCode); status("cloudShellStatus", "Pairing code copied. Exchange it in Cloud Shell before it expires."); }
+  catch { status("cloudShellStatus", "Copy was blocked by the browser. Select and copy the code shown above.", true); }
+};
+$("cloudShellRefreshDevices").onclick = async () => {
+  try { await loadCloudShellDevices(); status("cloudShellStatus", "Paired Cloud Shell devices refreshed."); }
+  catch (error) { status("cloudShellStatus", error.message, true); }
+};
+$("cloudShellInspect").onclick = () => queueCloudShellTask("inspect");
+$("cloudShellRecovery").onclick = () => queueCloudShellTask("recovery_check");
+$("cloudShellTests").onclick = () => queueCloudShellTask("browser_agent_tests");
+$("cloudShellRefreshTask").onclick = refreshCloudShellTask;
+$("cloudShellRevoke").onclick = async () => {
+  const deviceId = $("cloudShellDevice").value;
+  if (!deviceId || !confirm("Revoke this paired Cloud Shell device and cancel its queued/running tasks?")) return;
+  try {
+    const ok = await auth.revokeCloudShellDevice(deviceId);
+    await loadCloudShellDevices();
+    status("cloudShellStatus", ok ? "Cloud Shell device revoked. Its queued/running tasks were cancelled." : "Device was already revoked or not found.");
+  } catch (error) { status("cloudShellStatus", error.message, true); }
+};
+
+$("codespacesStatus").onclick = runCodespacesStatus;
+$("browserHealth").onclick = runBrowserHealth;
+$("codespacesStart").onclick = runCodespacesStart;
+$("codespacesStop").onclick = () => runCodespacesStopOrRestart("codespaces_stop");
+$("codespacesRestart").onclick = () => runCodespacesStopOrRestart("codespaces_restart");
+async function runRacingProposalDispatch() {
+  if (!confirm("Ask E.V.O. to launch the four-provider Racing proposal review on GitHub Actions? This uses the configured free-tier provider quotas. It is read-only: no files are written, no PR is created, and no changes are applied.")) return;
+  try {
+    const row = await waitWorkspaceCommand("github_dispatch_racing_proposal", { sourceRef: "feat/astrion-racing-foundation" }, 45000);
+    workspaceOutput(row);
+    if (!row.result?.accepted) throw new Error("GitHub did not confirm the workflow dispatch.");
+    status("workspaceCommandStatus", "E.V.O. dispatched the four-AI Racing review. GitHub accepted the request; monitor the Actions run for provider and reviewer results.");
+  } catch (e) { status("workspaceCommandStatus", e.message, true); }
+}
+$("githubDispatchRacingProposal").onclick = runRacingProposalDispatch;
+async function checkRacingProposalStatus() {
+  try {
+    const row = await waitWorkspaceCommand("github_racing_proposal_status", {}, 45000);
+    workspaceOutput(row);
+    const runs = row.result?.runs || [];
+    if (!runs.length) { status("workspaceCommandStatus", "No manual Racing proposal run is visible yet."); return; }
+    const latest = runs[0];
+    status("workspaceCommandStatus", "Latest Racing proposal run #" + latest.id + " · " + latest.status + (latest.conclusion ? " · " + latest.conclusion : "") + " · " + latest.url, latest.conclusion === "failure");
+  } catch (e) { status("workspaceCommandStatus", e.message, true); }
+}
+$("githubRacingProposalStatus").onclick = checkRacingProposalStatus;
+
+async function readCodeSnapshots(taskId = null, extraPaths = []) {
+  const paths = [...new Set([...$("workspaceSourcePaths").value.split(/\r?\n/).map(value => value.trim()).filter(Boolean), ...extraPaths])];
+  if (!paths.length || paths.length > 20) throw new Error("Enter between 1 and 20 source paths, one per line.");
+  const snapshots = [];
+  for (const path of paths) {
+    const row = await waitWorkspaceCommand("workspace_read", { path, ...(taskId ? { taskId } : {}) });
+    if (!row.result?.content || !row.result?.sha) throw new Error("E.V.O. could not read a complete source snapshot for " + path);
+    snapshots.push({ path: row.result.path, content: row.result.content, sha: row.result.sha });
+  }
+  return snapshots;
+}
+async function persistEngineeringTransition(to, message, evidence = null) {
+  if (!lastEngineeringTaskId) throw new Error("Register an engineering task before changing its state.");
+  const row = await waitWorkspaceCommand("engineering_task_transition", { taskId: lastEngineeringTaskId, to, message, ...(evidence ? { evidence } : {}) });
+  lastEngineeringTaskState = to;
+  try { localStorage.setItem("astrion-evo-last-task-state", to); } catch {}
+  workspaceOutput(row);
+  return row;
+}
+async function registerEngineeringTask(objective) {
+  const inspection = await waitWorkspaceCommand("workspace_status");
+  const baseRef = inspection.result?.branch;
+  if (!baseRef) throw new Error("The active Codespace branch could not be verified.");
+  const taskId = "task-" + crypto.randomUUID();
+  lastWorkspaceTaskId = null;
+  lastProposedTask = null;
+  lastEngineeringTaskProposalHash = null;
+  lastEngineeringTaskReviewHash = null;
+  lastTestOutput = "";
+  lastRepairAttempt = 0;
+  lastTestSuitesPassed.clear();
+  $("workspaceBranch").value = "evo/task-" + taskId.slice(5);
+  const row = await waitWorkspaceCommand("engineering_task_create", {
+    taskId, objective, repository: "Astrion-AGI/astrion-core", baseRef
+  });
+  lastEngineeringTaskId = taskId;
+  lastEngineeringTaskObjective = objective;
+  lastEngineeringTaskState = "queued";
+  try { localStorage.setItem("astrion-evo-last-task-id", taskId); localStorage.removeItem("astrion-evo-last-workspace-task-id"); } catch {}
+  lastWorkspaceHeadSha = inspection.result?.headSha || null;
+  await persistEngineeringTransition("inspecting", "E.V.O. began repository inspection for this objective.");
+  $("workspaceTaskRefresh").disabled = false;
+  status("workspaceTaskStatus", "Persistent engineering task registered · " + taskId + " · inspecting");
+  return taskId;
+}
+async function ensureEngineeringTask(objective) {
+  if (!lastEngineeringTaskId || ["ready_for_review", "failed", "cancelled"].includes(lastEngineeringTaskState)) {
+    await registerEngineeringTask(objective);
+  } else if (lastEngineeringTaskObjective !== objective) {
+    throw new Error("A different engineering task is already active. Finish or review it before starting a new objective.");
+  }
+  if (lastEngineeringTaskState === "blocked") await persistEngineeringTransition("inspecting", "Owner resumed a previously blocked task for re-inspection.");
+  if (lastEngineeringTaskState === "inspecting" || lastEngineeringTaskState === "repairing") {
+    await persistEngineeringTransition("planning", "E.V.O. is preparing the implementation plan.");
+  }
+  if (lastEngineeringTaskState !== "planning") {
+    throw new Error("The persistent engineering task is not ready for a new proposal (current state: " + lastEngineeringTaskState + ").");
+  }
+}
+async function attachEngineeringProposal(proposal) {
+  const plan = [
+    { id: "inspect", kind: "inspect", description: "Inspect the active Codespace branch and selected source files." },
+    { id: "generate", kind: "code_generate", description: "Generate a bounded code proposal from exact source snapshots." },
+    { id: "test", kind: "test", description: "Run the approved code-agent and browser-agent test suites." },
+    { id: "repair", kind: "code_repair", description: "Analyze test failures and propose up to two bounded repairs." },
+    { id: "review", kind: "review", description: "Prepare the verified isolated changes for owner review." }
+  ];
+  const exactProposal = { objective: lastEngineeringTaskObjective, files: proposal.files.map(file => file.operation === "replace" ? ({ path: file.path, operation: file.operation, expectedSha: file.expectedSha, search: file.search, replace: file.replace, resultSha: file.resultSha }) : ({ path: file.path, operation: file.operation, content: file.content, ...(file.operation === "update" ? { expectedSha: file.expectedSha } : {}) })) };
+  const row = await waitWorkspaceCommand("engineering_task_attach", { taskId: lastEngineeringTaskId, plan, proposal: exactProposal, repairAttempt: lastRepairAttempt });
+  lastEngineeringTaskProposalHash = row.result?.task?.proposalHash || null;
+  lastEngineeringTaskState = "awaiting_approval";
+  workspaceOutput(row);
+}
+$("workspaceTaskRegister").onclick = async () => {
+  const objective = $("workspaceObjective").value.trim();
+  if (!objective) { status("workspaceTaskStatus", "Enter a task objective first.", true); return; }
+  if (lastEngineeringTaskId && !["ready_for_review", "failed", "cancelled"].includes(lastEngineeringTaskState)) { status("workspaceTaskStatus", "An engineering task is already active. Finish or review it before registering another.", true); return; }
+  $("workspaceTaskRegister").disabled = true;
+  try {
+    await registerEngineeringTask(objective);
+  } catch (e) { status("workspaceTaskStatus", e.message, true); }
+  finally { $("workspaceTaskRegister").disabled = false; }
+};
+$("workspaceTaskRefresh").onclick = async () => {
+  if (!lastEngineeringTaskId) return;
+  try {
+    const row = await waitWorkspaceCommand("engineering_task_get", { taskId: lastEngineeringTaskId });
+    workspaceOutput(row);
+    const task = row.result?.task;
+    if (!task) throw new Error("The persistent task snapshot was not returned.");
+    lastEngineeringTaskState = task.state;
+    lastEngineeringTaskObjective = task.objective;
+    lastEngineeringTaskProposalHash = task.proposalHash || null;
+    lastEngineeringTaskReviewHash = task.reviewedArtifactHash || null;
+    lastWorkspaceHeadSha = task.proposalBaseSha || lastWorkspaceHeadSha;
+    lastProposedGoal = task.objective;
+    lastProposedTask = task.proposal || null;
+    lastTestOutput = task.result?.testOutput || "";
+    lastRepairAttempt = Number(task.result?.repairAttempt || 0);
+    lastTestSuitesPassed.clear();
+    for (const suite of task.result?.passedSuites || []) lastTestSuitesPassed.add(suite);
+    if (task.proposal?.files) $("workspaceFiles").value = JSON.stringify(task.proposal.files, null, 2);
+    try { localStorage.setItem("astrion-evo-last-task-state", task.state); } catch {}
+    if (task.state === "awaiting_approval" && !lastWorkspaceTaskId) {
+      $("workspaceBranch").value = "evo/task-" + lastEngineeringTaskId.slice(5);
+      const inspection = await waitWorkspaceCommand("workspace_status");
+      const currentHead = inspection.result?.headSha || null;
+      if (task.proposalBaseSha && currentHead !== task.proposalBaseSha) {
+        throw new Error("The Codespace base commit changed after review. Generate a fresh source-bound proposal before approval.");
+      }
+      lastWorkspaceHeadSha = task.proposalBaseSha || currentHead;
+    }
+    if (task.state === "executing") {
+      try {
+        const workspace = await waitWorkspaceCommand("workspace_status", { taskId: lastEngineeringTaskId });
+        if (workspace.result?.workspace === "isolated-task-worktree") {
+          lastWorkspaceTaskId = lastEngineeringTaskId;
+          try { localStorage.setItem("astrion-evo-last-workspace-task-id", lastWorkspaceTaskId); } catch {}
+          await persistEngineeringTransition("testing", "Recovered an interrupted dashboard session; the approved isolated worktree exists and can be tested.", { passedSuites: [], repairAttempt: lastRepairAttempt });
+        } else {
+          await persistEngineeringTransition("blocked", "Execution was interrupted before the isolated worktree could be verified.");
+        }
+      } catch {
+        await persistEngineeringTransition("blocked", "Execution was interrupted; no verified isolated worktree was found.");
+      }
+    }
+    $("workspaceTestCode").disabled = !(lastWorkspaceTaskId && lastEngineeringTaskState === "testing");
+    $("workspaceTestBrowser").disabled = !(lastWorkspaceTaskId && lastEngineeringTaskState === "testing");
+    $("workspaceRepair").disabled = !(lastEngineeringTaskState === "repairing" && Boolean(lastTestOutput) && lastRepairAttempt < 2);
+    workspaceOutput(row);
+    status("workspaceTaskStatus", "Saved task loaded · " + lastEngineeringTaskId + " · " + lastEngineeringTaskState + " · revision " + (row.result?.revision ?? "unknown"));
+  } catch (e) { status("workspaceTaskStatus", e.message, true); }
+};
+$("workspaceInspect").onclick = async () => {
+  try {
+    const row = await waitWorkspaceCommand("workspace_status");
+    lastWorkspaceHeadSha = row.result?.headSha || null;
+    status("workspaceCommandStatus", "Codespace inspected · " + (lastWorkspaceHeadSha || "HEAD unavailable") + " · " + (row.result?.branch || ""));
+  } catch (e) { status("workspaceCommandStatus", e.message, true); }
+};
+$("workspaceGenerate").onclick = async () => {
+  const goal = $("workspaceObjective").value.trim();
+  if (!goal) { status("workspaceCommandStatus", "Describe the coding objective first.", true); return; }
+  $("workspaceGenerate").disabled = true;
+  try {
+    await ensureEngineeringTask(goal);
+    if (!lastWorkspaceHeadSha) throw new Error("Codespace HEAD could not be verified.");
+    lastProposedGoal = goal;
+    lastProposedTask = null;
+    lastTestOutput = "";
+    $("workspaceRepair").disabled = true;
+    const paths = [...new Set($("workspaceSourcePaths").value.split(/\r?\n/).map(value => value.trim()).filter(Boolean))];
+    if (!paths.length || paths.length > 8) throw new Error("Select 1–8 relevant source files for independent review.");
+    const domain = paths.every(filePath => filePath.startsWith("games/astrion-racing/")) ? "racing" : "engineering";
+    if (domain === "racing" && paths.some(filePath => !filePath.startsWith("games/astrion-racing/"))) {
+      throw new Error("ASTRION Racing review accepts only files inside games/astrion-racing.");
+    }
+    const evidence = $("workspaceEvidence").value.split(/\r?\n/).map(value => value.trim()).filter(Boolean).slice(0, 12);
+    if (evidence.some(item => item.length > 700)) throw new Error("Keep each test/CI evidence item under 700 characters.");
+    status("workspaceCommandStatus", "Groq is generating a bounded plan and code proposal; OpenRouter, CLōD and Cloudflare will independently review the exact source, plan and proposal.");
+    const row = await waitWorkspaceCommand("engineering_task_coordinate_proposal", {
+      taskId: lastEngineeringTaskId, domain, paths, context: "", evidence
+    }, 240000);
+    const result = row.result || {};
+    if (result.attached !== true || !result.task?.proposal?.files?.length) {
+      workspaceOutput(result.review || result);
+      lastProposedTask = null;
+      status("workspaceCommandStatus", "The independent review blocked this proposal. No files were written; inspect the reviewer findings before another attempt.", true);
+      return;
+    }
+    lastProposedTask = result.task.proposal;
+    lastEngineeringTaskProposalHash = result.task.proposalHash;
+    lastEngineeringTaskReviewHash = result.task.reviewedArtifactHash;
+    lastEngineeringTaskState = result.task.state;
+    lastWorkspaceHeadSha = result.task.proposalBaseSha;
+    $("workspaceFiles").value = JSON.stringify(result.task.proposal.files, null, 2);
+    workspaceOutput({ task: result.task, review: result.review });
+    status("workspaceCommandStatus", "All three independent reviewers accepted the exact source-bound proposal. It is attached for your approval; no files have been written.");
+  } catch (e) { status("workspaceCommandStatus", e.message, true); }
+  finally { $("workspaceGenerate").disabled = false; }
+};
+$("workspaceRepair").onclick = async () => {
+  if (!lastProposedTask || !lastTestOutput || lastRepairAttempt >= 2 || !lastWorkspaceTaskId) return;
+  $("workspaceRepair").disabled = true;
+  try {
+    if (lastEngineeringTaskState === "repairing") await persistEngineeringTransition("planning", "E.V.O. is planning a bounded repair from the captured test failure.");
+    const attempt = lastRepairAttempt + 1;
+    const paths = lastProposedTask.files.map(file => file.path);
+    const domain = paths.every(filePath => filePath.startsWith("games/astrion-racing/")) ? "racing" : "engineering";
+    const row = await waitWorkspaceCommand("engineering_task_coordinate_proposal", {
+      taskId: lastEngineeringTaskId,
+      domain,
+      paths,
+      context: "Repair the exact previously approved proposal using the captured regression failure.",
+      evidence: ["The prior approved change failed the fixed test suite; attempt " + attempt + " of 2."],
+      previousProposal: lastProposedTask,
+      testOutput: lastTestOutput.slice(-24000),
+      attempt
+    }, 240000);
+    const result = row.result || {};
+    if (result.attached !== true || !result.task?.proposal?.files?.length) {
+      workspaceOutput(result.review || result);
+      status("workspaceCommandStatus", "The independent reviewers blocked this repair. No repair was written; inspect their findings.", true);
+      return;
+    }
+    lastProposedTask = result.task.proposal;
+    lastEngineeringTaskProposalHash = result.task.proposalHash;
+    lastEngineeringTaskReviewHash = result.task.reviewedArtifactHash;
+    lastEngineeringTaskState = result.task.state;
+    lastWorkspaceHeadSha = result.task.proposalBaseSha;
+    lastRepairAttempt = attempt;
+    $("workspaceFiles").value = JSON.stringify(result.task.proposal.files, null, 2);
+    workspaceOutput({ task: result.task, review: result.review });
+    status("workspaceCommandStatus", "Repair proposal " + attempt + " of 2 passed independent review and is ready for owner approval. No files have been written.");
+  } catch (e) { status("workspaceCommandStatus", e.message, true); }
+  finally { $("workspaceRepair").disabled = !lastTestOutput || lastRepairAttempt >= 2; }
+};
+$("workspaceRead").onclick = async () => {
+  const filePath = $("workspaceReadPath").value.trim();
+  if (!filePath) { status("workspaceCommandStatus", "Enter a file path.", true); return; }
+  try { await enqueueWorkspace("workspace_read", { path: filePath, ...(lastWorkspaceTaskId ? { taskId: lastWorkspaceTaskId } : {}) }); } catch {}
+};
+$("workspaceRefresh").onclick = async () => {
+  if (!lastWorkspaceCommandId) { status("workspaceCommandStatus", "No command has been queued yet."); return; }
+  try {
+    const result = await auth.getWorkspaceCommand(lastWorkspaceCommandId);
+    if (!result) { status("workspaceCommandStatus", "No command result is available to this account.", true); return; }
+    workspaceOutput(result);
+    if (result.command === "workspace_status" && result.result?.headSha) {
+      lastWorkspaceHeadSha = result.result.headSha;
+      status("workspaceCommandStatus", "Codespace inspected · commit " + lastWorkspaceHeadSha.slice(0, 12) + " · branch " + result.result.branch);
+    } else {
+      status("workspaceCommandStatus", "Command " + result.status + (result.error ? ": " + result.error : ""), result.status === "failed" || result.status === "dead_letter");
+    }
+    if (result.command === "workspace_apply" && result.status === "completed") {
+      lastWorkspaceTaskId = result.result?.taskId || lastWorkspaceTaskId;
+      $("workspaceTestCode").disabled = !lastWorkspaceTaskId;
+      $("workspaceTestBrowser").disabled = !lastWorkspaceTaskId;
+    }
+  } catch (e) { status("workspaceCommandStatus", e.message, true); }
+};
+$("workspaceApply").onclick = async () => {
+  try {
+    const objective = $("workspaceObjective").value.trim();
+    const branchInput = $("workspaceBranch").value.trim();
+    const files = JSON.parse($("workspaceFiles").value);
+    if (!objective || !Array.isArray(files) || !files.length) throw new Error("Generate a proposal or enter a non-empty JSON file-change array.");
+    const task = { objective, files: files.map(file => file.operation === "replace" ? ({
+      path: file.path, operation: file.operation, expectedSha: file.expectedSha,
+      search: file.search, replace: file.replace, resultSha: file.resultSha
+    }) : ({
+      path: file.path, operation: file.operation, content: file.content,
+      ...(file.operation === "update" ? { expectedSha: file.expectedSha } : {})
+    })) };
+    const existingTask = Boolean(lastWorkspaceTaskId);
+    let baseSha = lastWorkspaceHeadSha;
+    let branch = branchInput;
+    if (existingTask) {
+      const current = await waitWorkspaceCommand("workspace_status", { taskId: lastWorkspaceTaskId });
+      baseSha = current.result?.headSha;
+      branch = current.result?.branch;
+      if (!baseSha || !branch) throw new Error("Could not verify the existing isolated task before repair approval.");
+    } else {
+      const current = await waitWorkspaceCommand("workspace_status");
+      if (!current.result?.clean || current.result?.headSha !== baseSha) {
+        throw new Error("The Codespace changed after review. Re-inspect and generate a fresh source-bound proposal before approval.");
+      }
+    }
+    if (!baseSha) throw new Error("Inspect the Codespace first, then generate and approve a proposal.");
+    const taskId = lastWorkspaceTaskId || lastEngineeringTaskId || ("task-" + crypto.randomUUID());
+    if (!lastEngineeringTaskId || taskId !== lastEngineeringTaskId || lastEngineeringTaskState !== "awaiting_approval") throw new Error("Generate and save an E.V.O. proposal before approving file changes.");
+    const taskHashBytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(task)));
+    const taskHash = Array.from(new Uint8Array(taskHashBytes), b => b.toString(16).padStart(2, "0")).join("");
+    if (!lastEngineeringTaskProposalHash || taskHash !== lastEngineeringTaskProposalHash) throw new Error("The displayed file changes differ from the saved E.V.O. proposal. Generate and review a fresh proposal before approval.");
+    const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+    const ownerId = auth.currentUser()?.id;
+    if (!ownerId) throw new Error("The authenticated workspace owner ID is unavailable.");
+    const approval = { taskId, branch, baseSha, taskHash, approvedBy: ownerId, expiresAt: Date.now() + 300000, nonce, ...(lastEngineeringTaskReviewHash ? { reviewedArtifactHash: lastEngineeringTaskReviewHash } : {}), ...(existingTask ? { existingTask: true } : {}) };
+    if (!confirm("Approve these " + files.length + " file change(s) for " + (existingTask ? "the existing isolated task" : "a new isolated Codespace worktree") + " on " + branch + "? Your original Codespace files remain untouched. No commit, merge or deployment will occur.")) return;
+    await waitWorkspaceCommand("engineering_task_approve", { taskId, taskHash });
+    lastEngineeringTaskState = "executing";
+    const row = await waitWorkspaceCommand("workspace_apply", { taskId, task, approval });
+    lastWorkspaceTaskId = taskId;
+    try { localStorage.setItem("astrion-evo-last-workspace-task-id", taskId); } catch {}
+    lastTestSuitesPassed.clear();
+    await persistEngineeringTransition("testing", "Approved code proposal was applied to the isolated worktree; tests may begin.", { passedSuites: [], repairAttempt: lastRepairAttempt });
+    $("workspaceTestCode").disabled = false;
+    $("workspaceTestBrowser").disabled = false;
+    status("workspaceCommandStatus", existingTask ? "Approved repair applied to the isolated task. Run tests again." : "Approved proposal applied to a new isolated task. Run tests.");
+    workspaceOutput(row);
+  } catch (e) {
+    if (lastEngineeringTaskId && lastEngineeringTaskState === "executing") {
+      try { await persistEngineeringTransition("blocked", "Isolated workspace application failed: " + String(e.message || e).slice(0, 500)); } catch {}
+    }
+    status("workspaceCommandStatus", e.message, true);
+  }
+};
+async function runWorkspaceSuite(suite) {
+  if (!lastWorkspaceTaskId) return;
+  if (lastEngineeringTaskState !== "testing") { status("workspaceCommandStatus", "Run tests only after an approved proposal has been applied, and repair failures before retesting.", true); return; }
+  try {
+    const row = await waitWorkspaceCommand("workspace_test", { taskId: lastWorkspaceTaskId, suite }, 210000);
+    if (row.result?.passed === false) {
+      lastTestOutput = String(row.result.output || "Test suite failed without captured output.").slice(-24000);
+      lastTestSuitesPassed.clear();
+      if (lastRepairAttempt >= 2) {
+        await persistEngineeringTransition("failed", "Test suite " + suite + " still fails after two bounded repair attempts.", { testOutput: lastTestOutput, repairAttempt: lastRepairAttempt, passedSuites: [] });
+        $("workspaceRepair").disabled = true;
+        status("workspaceCommandStatus", suite + " tests still fail after two repairs. The persistent task is marked failed.", true);
+      } else {
+        await persistEngineeringTransition("repairing", "Test suite " + suite + " failed; bounded repair analysis is available.", { testOutput: lastTestOutput, repairAttempt: lastRepairAttempt, passedSuites: [] });
+        $("workspaceRepair").disabled = false;
+        status("workspaceCommandStatus", suite + " tests failed. E.V.O. can analyze the captured failure and propose a bounded repair.", true);
+      }
+    } else if (row.result?.passed === true) {
+      lastTestOutput = "";
+      lastTestSuitesPassed.add(suite);
+      $("workspaceRepair").disabled = true;
+      if (lastTestSuitesPassed.has("code-agent") && lastTestSuitesPassed.has("browser-agent")) {
+        await persistEngineeringTransition("ready_for_review", "Both approved test suites passed. The isolated task is ready for owner review.", { passedSuites: [...lastTestSuitesPassed], repairAttempt: lastRepairAttempt });
+        status("workspaceCommandStatus", "Both code-agent and browser-agent tests passed. The persistent task is ready for owner review.");
+      } else {
+        await persistEngineeringTransition("testing", suite + " tests passed; awaiting the other required test suite.", { passedSuites: [...lastTestSuitesPassed], repairAttempt: lastRepairAttempt });
+        status("workspaceCommandStatus", suite + " tests passed in " + row.result.durationMs + " ms. Run the other test suite before marking the task ready for review.");
+      }
+    } else {
+      status("workspaceCommandStatus", "Test command completed, but no pass/fail result was returned.", true);
+    }
+  } catch (e) { status("workspaceCommandStatus", e.message, true); }
+}
+$("workspaceTestCode").onclick = () => runWorkspaceSuite("code-agent");
+$("workspaceTestBrowser").onclick = () => runWorkspaceSuite("browser-agent");
+
+
+let lastHostedResearchCommandId = null;
+try {
+  lastHostedResearchCommandId = localStorage.getItem("astrion-evo-last-hosted-research-command-id") || null;
+  if (lastHostedResearchCommandId) $("hostedResearchRefresh").disabled = false;
+} catch {}
+$("hostedResearchRun").onclick = async () => {
+  const query = $("hostedResearchQuery").value.trim();
+  const targetUrl = $("hostedResearchUrl").value.trim();
+  if (!query && !targetUrl) {
+    status("hostedResearchStatus", "Enter a research topic or a public YouTube/Twitch URL.", true);
+    return;
+  }
+  $("hostedResearchRun").disabled = true;
+  try {
+    status("hostedResearchStatus", "Queueing a one-shot task for the hosted E.V.O. worker…");
+    const id = await auth.enqueueWorkspaceCommand("video_research", {
+      query,
+      targetUrl,
+      maxVideos: 1
+    });
+    lastHostedResearchCommandId = id;
+    try { localStorage.setItem("astrion-evo-last-hosted-research-command-id", id); } catch {}
+    $("hostedResearchRefresh").disabled = false;
+    $("hostedResearchOutput").textContent = JSON.stringify({
+      id, command: "video_research", status: "queued",
+      worker: "hosted_controller", codespaceRequired: false
+    }, null, 2);
+    status("hostedResearchStatus", "Queued successfully. The hosted worker runs independently of Codespaces. Refresh this result after the next worker cycle.");
+  } catch (e) {
+    status("hostedResearchStatus", e.message, true);
+  } finally {
+    $("hostedResearchRun").disabled = false;
+  }
+};
+$("hostedResearchRefresh").onclick = async () => {
+  if (!lastHostedResearchCommandId) return;
+  $("hostedResearchRefresh").disabled = true;
+  try {
+    const row = await auth.getWorkspaceCommand(lastHostedResearchCommandId);
+    if (!row) throw new Error("The hosted command is not visible to this signed-in owner.");
+    $("hostedResearchOutput").textContent = JSON.stringify(row, null, 2);
+    if (row.status === "completed") {
+      status("hostedResearchStatus", "Hosted E.V.O. research completed. The result is shown below.");
+    } else if (row.status === "failed" || row.status === "dead_letter") {
+      status("hostedResearchStatus", row.error || ("Hosted command " + row.status + "."), true);
+    } else {
+      status("hostedResearchStatus", "Hosted command status: " + row.status + ". Refresh again after the next worker cycle.");
+    }
+  } catch (e) {
+    status("hostedResearchStatus", e.message, true);
+  } finally {
+    $("hostedResearchRefresh").disabled = false;
+  }
+};
+
 $("exportData").onclick = () => {
  const backup={version:1,exported_at:new Date().toISOString(),tenant_id:activeTenantId,records};
  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
@@ -210,11 +857,4 @@ $("importFile").onchange = async (event) => {
  }catch(e){status("appStatus","Import failed: "+e.message,true);}
  finally{event.target.value="";}
 };
-} catch (error) {
- const target = document.getElementById("authStatus");
- if (target) { target.textContent = "E.V.O. could not initialize: " + String(error?.message || error).slice(0,220); target.classList.add("error"); }
- console.error("ASTRION E.V.O. initialization failed:", error);
-}
-}
-bootEvo();
 </script></body></html>
