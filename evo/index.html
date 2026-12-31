@@ -48,20 +48,23 @@ games/astrion-racing/tests/racing_regression.gd</textarea>
 <div class="actions"><button id="workspaceApply" class="btn primary">Review and approve file changes</button><button id="workspaceTestCode" class="btn secondary" disabled>Run code-agent tests</button><button id="workspaceTestBrowser" class="btn secondary" disabled>Run browser-agent tests</button></div><p class="muted">Generated proposals are shown below. Nothing is written until you approve the exact change. Test failures can be sent back for up to two repair proposals.</p>
 <p id="workspaceCommandStatus" class="muted" role="status" aria-live="polite">Waiting for a Codespaces worker connection. The bridge needs its two server-only Supabase Codespaces secrets.</p><pre id="workspaceCommandOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;background:#091827;padding:10px;border-radius:8px">No workspace command has been sent.</pre></section>
 <section class="card" style="margin-top:13px"><h2>05 · Independent Cloud Shell worker</h2>
-<p class="muted">Pair an already-open Google Cloud Shell session as an independent E.V.O. worker. Cloud Shell connects outbound using a one-time code; no Google credentials, service-role key, inbound port, paid resource or billing activation is needed. The worker supports fixed read-only inspection and test tasks, plus an owner-confirmed full-history repository replica into a new sibling directory.</p>
+<p class="muted">Pair an already-open Google Cloud Shell session as an independent E.V.O. worker. Cloud Shell connects outbound using a one-time code; no Google credentials, service-role key, inbound port, paid resource or billing activation is needed. The worker supports fixed read-only checks, one owner-approved full Git replica transfer into a separate directory, and a pinned Twitch VOD research task; it never overwrites the existing checkout.</p>
 <div class="actions"><button id="cloudShellPair" class="btn primary">Create one-time pairing code</button><button id="cloudShellRefreshDevices" class="btn secondary">Refresh paired devices</button></div>
 <div id="cloudShellPairingPanel" hidden><p class="muted">This code expires in ten minutes and works once. Copy it, then exchange it in the checked-out repository inside Cloud Shell:</p><pre id="cloudShellPairingCode" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#091827;padding:10px;border-radius:8px"></pre><div class="actions"><button id="cloudShellCopyPairing" class="btn secondary">Copy pairing code</button></div><p class="muted">Run: <code id="cloudShellPairCommand"></code>. The device credential is stored locally by the CLI and is never displayed.</p></div>
 <label for="cloudShellDevice">Paired Cloud Shell device</label><select id="cloudShellDevice" class="field"><option value="">No paired device loaded</option></select>
-<div class="actions"><button id="cloudShellInspect" class="btn secondary">Inspect Cloud Shell</button><button id="cloudShellRecovery" class="btn secondary">Run recovery integrity check</button><button id="cloudShellTests" class="btn secondary">Run browser-agent tests</button><button id="cloudShellReplica" class="btn secondary">Create full ASTRION replica</button><button id="cloudShellRevoke" class="btn secondary">Revoke selected device</button></div>
+<div class="actions"><button id="cloudShellInspect" class="btn secondary">Inspect Cloud Shell</button><button id="cloudShellRecovery" class="btn secondary">Run recovery integrity check</button><button id="cloudShellTests" class="btn secondary">Run browser-agent tests</button><button id="cloudShellTwitch" class="btn secondary">Analyze pinned Twitch VOD</button><button id="cloudShellReplica" class="btn primary">Create full ASTRION replica</button><button id="cloudShellRevoke" class="btn secondary">Revoke selected device</button></div>
 <div class="actions"><button id="cloudShellRefreshTask" class="btn secondary" disabled>Refresh task result</button></div>
-<p id="cloudShellStatus" class="muted" role="status" aria-live="polite">No Cloud Shell device is paired. Apply the bridge migration and deploy this dashboard before pairing.</p>
+<p id="cloudShellStatus" class="muted" role="status" aria-live="polite">Checking paired Cloud Shell devices…</p>
 <pre id="cloudShellOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;background:#091827;padding:10px;border-radius:8px">No Cloud Shell task has been queued.</pre></section>
 <section class="card" style="margin-top:13px"><h2>Hosted E.V.O. fallback · no Codespace required</h2>
-<p class="muted">Run one-shot public YouTube/Twitch research on the existing GitHub-hosted E.V.O. controller. This uses the existing authenticated command queue and free hosted runner; it does not start, wake, or depend on a Codespace. Results remain in the private queue. It is not a persistent interactive browser session, and public-video verification challenges still fail closed.</p>
+<p class="muted">Run one-shot public YouTube/Twitch research on the existing GitHub-hosted E.V.O. controller. This uses the existing authenticated command queue and free hosted runner; it does not start, wake, or depend on a Codespace. Results remain in the private queue. It is not a persistent interactive browser session. The 5–120 second window bounds browser playback only. Browser playback stops on verification challenges; a separate confirmed-free Gemini URL analysis can still analyze public YouTube videos and labels its timestamps as model-estimated.</p>
 <label for="hostedResearchQuery">Research topic (optional if you provide a video URL)</label><input id="hostedResearchQuery" class="field" maxlength="180" placeholder="e.g. summarize the main engineering lessons">
-<label for="hostedResearchUrl">Public YouTube or Twitch URL (optional if you provide a topic)</label><input id="hostedResearchUrl" class="field" maxlength="2048" inputmode="url" placeholder="https://www.youtube.com/watch?v=...">
+<label for="hostedResearchUrl">Public YouTube or Twitch URL (optional if you provide a topic)</label><input id="hostedResearchUrl" class="field" maxlength="2048" inputmode="url" value="https://www.youtube.com/watch?v=ZieW_OSkuiQ" placeholder="https://www.youtube.com/watch?v=...">
+<label for="hostedResearchWatchSeconds">Browser playback window (seconds, 5–120)</label><input id="hostedResearchWatchSeconds" class="field" type="number" min="5" max="120" step="1" value="60">
 <div class="actions"><button id="hostedResearchRun" class="btn primary">Run hosted E.V.O. research</button><button id="hostedResearchRefresh" class="btn secondary" disabled>Refresh hosted result</button></div>
 <p id="hostedResearchStatus" class="muted" role="status" aria-live="polite">Ready. The hosted controller checks its private queue on its schedule; no Codespace is required.</p>
+<div id="hostedResearchSummary" class="muted" style="margin-top:10px"></div>
+<div id="hostedResearchGallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px"></div>
 <pre id="hostedResearchOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;background:#091827;padding:10px;border-radius:8px">No hosted research command has been queued.</pre></section>
 <section class="card" style="margin-top:13px"><h2>06 · Portability and control</h2><p class="muted">Export this workspace's E.V.O. records as JSON. Import adds new copies; it does not overwrite existing records.</p><div class="actions"><button id="exportData" class="btn primary">Export JSON</button><label class="btn secondary" for="importFile">Import JSON</label><input id="importFile" type="file" accept="application/json,.json" hidden></div><p id="appStatus" class="muted" role="status" aria-live="polite"></p></section>
 </section>
@@ -69,7 +72,7 @@ games/astrion-racing/tests/racing_regression.gd</textarea>
 </main>
 <script src="../prototype/backend-config.js"></script>
 <script type="module">
-import { createAuthClient } from "../prototype/auth-client.mjs?v=0.5.2";
+import { createAuthClient } from "../prototype/auth-client.mjs?v=0.5.3";
 const $ = (id) => document.getElementById(id);
 const config = window.ASTRION_CONFIG;
 const auth = createAuthClient({ supabaseUrl: config?.supabaseUrl, anonKey: config?.supabaseAnonKey });
@@ -343,6 +346,10 @@ async function loadCloudShellDevices() {
     : '<option value="">No paired devices</option>';
   if (cloudShellDevices.some(device => device.device_id === previous && !device.revoked)) select.value = previous;
   else if (cloudShellDevices.length) select.value = cloudShellDevices.find(device => !device.revoked)?.device_id || "";
+  const active = cloudShellDevices.find(device => !device.revoked);
+  status("cloudShellStatus", active
+    ? "Paired Cloud Shell device ready: " + active.device_name + " · " + active.last_status + "."
+    : "No active Cloud Shell device is paired. Create a one-time pairing code to pair this worker.");
 }
 async function createCloudShellPairing() {
   const button = $("cloudShellPair");
@@ -365,7 +372,7 @@ async function createCloudShellPairing() {
 async function queueCloudShellTask(taskId) {
   const deviceId = $("cloudShellDevice").value;
   if (!deviceId) { status("cloudShellStatus", "Pair and select an active Cloud Shell device first.", true); return; }
-  const buttons = ["cloudShellInspect","cloudShellRecovery","cloudShellTests","cloudShellReplica"];
+  const buttons = ["cloudShellInspect","cloudShellRecovery","cloudShellTests","cloudShellTwitch","cloudShellReplica"];
   buttons.forEach(id => $(id).disabled = true);
   try {
     const id = await auth.enqueueCloudShellTask(deviceId, taskId);
@@ -410,8 +417,9 @@ $("cloudShellRefreshDevices").onclick = async () => {
 $("cloudShellInspect").onclick = () => queueCloudShellTask("inspect");
 $("cloudShellRecovery").onclick = () => queueCloudShellTask("recovery_check");
 $("cloudShellTests").onclick = () => queueCloudShellTask("browser_agent_tests");
+$("cloudShellTwitch").onclick = () => queueCloudShellTask("twitch_vod_research_2973127974");
 $("cloudShellReplica").onclick = () => {
-  if (!confirm("Create a complete Git clone of Astrion-AGI/astrion-core, including full history, branches and tags, in a new sibling directory named astrion-core-full-replica? The existing checkout will not be modified. This uses outbound network access to GitHub.")) return;
+  if (!confirm("Create a complete Git clone of Astrion-AGI/astrion-core, including full history, branches and tags, in a new sibling directory named astrion-core-full-replica? The existing checkout will not be modified. This uses outbound network access.")) return;
   queueCloudShellTask("full_replica_transfer");
 };
 $("cloudShellRefreshTask").onclick = refreshCloudShellTask;
@@ -804,7 +812,8 @@ $("hostedResearchRun").onclick = async () => {
     const id = await auth.enqueueWorkspaceCommand("video_research", {
       query,
       targetUrl,
-      maxVideos: 1
+      maxVideos: 1,
+      watchSeconds: Number($("hostedResearchWatchSeconds").value || 60)
     });
     lastHostedResearchCommandId = id;
     try { localStorage.setItem("astrion-evo-last-hosted-research-command-id", id); } catch {}
@@ -826,9 +835,57 @@ $("hostedResearchRefresh").onclick = async () => {
   try {
     const row = await auth.getWorkspaceCommand(lastHostedResearchCommandId);
     if (!row) throw new Error("The hosted command is not visible to this signed-in owner.");
-    $("hostedResearchOutput").textContent = JSON.stringify(row, null, 2);
+    const result = row.result && typeof row.result === "object" ? row.result : {};
+    const summary = $("hostedResearchSummary");
+    summary.replaceChildren();
+    const direct = result.geminiVideoAnalysis;
+    if (direct?.status === "analyzed" && direct.analysis) {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = direct.analysis.summary || "Gemini completed a structured video analysis.";
+      summary.append(paragraph);
+      const note = document.createElement("p");
+      note.textContent = "Gemini model-attested analysis · " + (direct.analysis.keyMoments?.length || 0) + " timestamped moments · " + (direct.analysis.scenes?.length || 0) + " scenes · " + (direct.analysis.spokenContent?.length || 0) + " speech segments. Timestamps are model-estimated, not independently frame-verified.";
+      summary.append(note);
+      const list = document.createElement("ul");
+      for (const moment of (direct.analysis.keyMoments || []).slice(0, 8)) {
+        const item = document.createElement("li");
+        item.textContent = String(moment.timestamp || "Approximate time") + " — " + String(moment.observation || "");
+        list.append(item);
+      }
+      if (list.childElementCount) summary.append(list);
+    } else if (direct?.status && direct.status !== "not_configured") {
+      const note = document.createElement("p");
+      note.textContent = "Direct Gemini video analysis: " + String(direct.status) + ". " + String(direct.message || "");
+      summary.append(note);
+    }
+    const gallery = $("hostedResearchGallery");
+    gallery.replaceChildren();
+    const frames = Array.isArray(result.capturedFrames) ? result.capturedFrames.slice(0, 6) : [];
+    for (const frame of frames) {
+      if (typeof frame.dataUrl !== "string" || !/^data:image\/(?:jpeg|png);base64,/.test(frame.dataUrl)) continue;
+      const figure = document.createElement("figure");
+      figure.style.margin = "0";
+      const image = document.createElement("img");
+      image.src = frame.dataUrl;
+      image.alt = "Captured video frame at " + Number(frame.timeSeconds || 0).toFixed(1) + " seconds";
+      image.loading = "lazy";
+      image.style.width = "100%";
+      image.style.borderRadius = "8px";
+      const caption = document.createElement("figcaption");
+      caption.className = "muted";
+      caption.textContent = Number(frame.timeSeconds || 0).toFixed(1) + "s · " + String(frame.videoTitle || "Video frame").slice(0, 80);
+      figure.append(image, caption);
+      gallery.append(figure);
+    }
+    const displayRow = JSON.parse(JSON.stringify(row));
+    if (Array.isArray(displayRow.result?.capturedFrames)) {
+      displayRow.result.capturedFrames = displayRow.result.capturedFrames.map(({ dataUrl, ...frame }) => ({ ...frame, imageDisplayed: Boolean(dataUrl) }));
+    }
+    $("hostedResearchOutput").textContent = JSON.stringify(displayRow, null, 2);
     if (row.status === "completed") {
-      status("hostedResearchStatus", "Hosted E.V.O. research completed. The result is shown below.");
+      status("hostedResearchStatus", direct?.status === "analyzed"
+        ? "Gemini completed direct YouTube video analysis. Review the timestamped observations and any independently captured frames below."
+        : "Hosted E.V.O. research completed. The result is shown below.");
     } else if (row.status === "failed" || row.status === "dead_letter") {
       status("hostedResearchStatus", row.error || ("Hosted command " + row.status + "."), true);
     } else {
